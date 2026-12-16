@@ -19,7 +19,7 @@ textarea{width:100%;box-sizing:border-box;margin-top:12px;min-height:70px;border
 <a class="b" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Criar minha chave</a></div>
 <div class="p"><span class="n">2</span><b>Cole e envie para a central</b>
 <button type="button" id="colar" style="background:#334155;color:#fff">Colar</button>
-<textarea id="k" placeholder="Cole aqui a chave (comeca com AIza...)"></textarea>
+<textarea id="k" placeholder="Cole aqui a chave (comeca com AQ. ou AIza)"></textarea>
 <button type="button" id="env">Enviar para a central</button>
 <p id="st"></p></div>
 <p style="font-size:13px">A chave fica so na sua central. Uso gratuito com limite diario do Google.</p>
@@ -33,7 +33,7 @@ document.getElementById("colar").onclick=async()=>{try{k.value=(await navigator.
 document.getElementById("env").onclick=async()=>{
  const v=k.value.trim(); st.className="";
  if(!c){st.className="er";st.textContent="Codigo da central faltando. Escaneie o QR de novo.";return;}
- if(!/^AIza[0-9A-Za-z_\-]{30,}$/.test(v)){st.className="er";st.textContent="Isso nao parece uma chave. Ela comeca com AIza.";return;}
+ if(!/^(AIza[0-9A-Za-z_\-]{30,}|AQ\.[0-9A-Za-z_\-\.]{20,250})$/.test(v)){st.className="er";st.textContent="Isso nao parece uma chave. Ela comeca com AQ. ou AIza.";return;}
  st.textContent="Conferindo a chave...";
  try{const t=await fetch("https://generativelanguage.googleapis.com/v1beta/models?key="+encodeURIComponent(v));
   if(!t.ok){st.className="er";st.textContent="O Google recusou essa chave. Copie de novo.";return;}}catch(e){}
