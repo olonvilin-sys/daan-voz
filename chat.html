@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAAN Voz - Ativar chat</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0b1220;color:#e2e8f0}
+.w{max-width:460px;margin:0 auto;padding:22px}
+h1{font-size:24px;margin:6px 0 4px}p{color:#94a3b8;line-height:1.45}
+.p{background:#111a2e;border:1px solid #1e2a44;border-radius:16px;padding:18px;margin:16px 0}
+.n{display:inline-block;width:30px;height:30px;border-radius:50%;background:#38bdf8;color:#0b1220;font-weight:800;text-align:center;line-height:30px;margin-right:8px}
+a.b,button{display:block;width:100%;box-sizing:border-box;margin-top:12px;padding:16px;border:0;border-radius:12px;font-size:19px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+a.b{background:#38bdf8;color:#0b1220}button{background:#22c55e;color:#04210f}
+textarea{width:100%;box-sizing:border-box;margin-top:12px;min-height:70px;border-radius:12px;border:1px solid #334155;background:#0b1220;color:#fff;font-size:16px;padding:12px}
+.ok{color:#22c55e;font-weight:700}.er{color:#f87171;font-weight:700}.c{color:#38bdf8;font-weight:800}
+</style></head><body><div class="w">
+<h1>Ativar o chat com IA</h1>
+<p>Central: <span class="c" id="cod"></span></p>
+<div class="p"><span class="n">1</span><b>Crie sua chave gratis</b>
+<p>Vai abrir o site do Google. Toque em <b>"Criar chave de API"</b> (ou "Create API key") e depois em <b>copiar</b>. Volte para esta pagina.</p>
+<a class="b" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Criar minha chave</a></div>
+<div class="p"><span class="n">2</span><b>Cole e envie para a central</b>
+<button type="button" id="colar" style="background:#334155;color:#fff">Colar</button>
+<textarea id="k" placeholder="Cole aqui a chave (comeca com AIza...)"></textarea>
+<button type="button" id="env">Enviar para a central</button>
+<p id="st"></p></div>
+<p style="font-size:13px">A chave fica so na sua central. Uso gratuito com limite diario do Google.</p>
+</div>
+<script>
+const DB="https://dnvoz-db294-default-rtdb.firebaseio.com/chave/";
+const c=(new URLSearchParams(location.search).get("c")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+document.getElementById("cod").textContent=c||"(sem codigo - escaneie o QR de novo)";
+const st=document.getElementById("st"),k=document.getElementById("k");
+document.getElementById("colar").onclick=async()=>{try{k.value=(await navigator.clipboard.readText()).trim();}catch(e){st.className="er";st.textContent="Toque e segure na caixa para colar.";}};
+document.getElementById("env").onclick=async()=>{
+ const v=k.value.trim(); st.className="";
+ if(!c){st.className="er";st.textContent="Codigo da central faltando. Escaneie o QR de novo.";return;}
+ if(!/^AIza[0-9A-Za-z_\-]{30,}$/.test(v)){st.className="er";st.textContent="Isso nao parece uma chave. Ela comeca com AIza.";return;}
+ st.textContent="Conferindo a chave...";
+ try{const t=await fetch("https://generativelanguage.googleapis.com/v1beta/models?key="+encodeURIComponent(v));
+  if(!t.ok){st.className="er";st.textContent="O Google recusou essa chave. Copie de novo.";return;}}catch(e){}
+ st.textContent="Enviando...";
+ try{const r=await fetch(DB+c+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)});
+  if(!r.ok)throw 0; st.className="ok"; st.textContent="Pronto! Olhe para a central: o chat foi ativado. Diga: EAE chat";}
+ catch(e){st.className="er";st.textContent="Nao consegui enviar. Confira a internet e tente de novo.";}
+};
+</script></body></html>
